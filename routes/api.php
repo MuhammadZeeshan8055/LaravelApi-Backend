@@ -9,8 +9,13 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 
-route::get('v1/post',[PostController::class,'index']);
-route::post('v1/post/store',[PostController::class,'store']);
-route::post('v1/post/show/{id}',[PostController::class,'show']);
-Route::put('v1/post/update/{post}', [PostController::class, 'update']);
-route::delete('v1/post/delete/{id}',[PostController::class,'destroy']);
+route::prefix('v1')->group(function () {
+    // route::get('post', [PostController::class, 'index']);
+    // route::post('post/store', [PostController::class, 'store']);
+    // route::post('post/show/{id}', [PostController::class, 'show']);
+    // Route::put('post/update/{post}', [PostController::class, 'update']);
+    // route::delete('post/delete/{id}', [PostController::class, 'destroy']);
+
+    route::resource('post', PostController::class);
+
+});

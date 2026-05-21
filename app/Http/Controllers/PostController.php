@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\ApiController;
+use App\Http\Requests\StorePostRequest;
+use App\Http\Requests\UpdatePostRequest;
 use App\Models\Post;
 use Illuminate\Http\Request;
 
-class PostController extends Controller
+class PostController extends ApiController
 {
     /**
      * Display a listing of the resource.
@@ -13,26 +16,22 @@ class PostController extends Controller
     public function index()
     {
         $post = Post::all();
-        return response()->json([
-            'message' => 'List of posts',
-            'post' => $post
-        ],200);
+
+        if(!$post){
+            return $this->errorMessage('Posts not found');
+        }
+
+        return $this->successResponse($post);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StorePostRequest $request)
     {
-        $post = new Post();
-        $post->title = $request->title;
-        $post->content = $request->content;
-        $post->save();
+        $post = Post::create($request->validated());
 
-        return response()->json([
-            'message' => 'Post created successfully',
-            'post' => $post
-        ],200);
+        return $this->successResponse($post, '201','Post created successfullys');
     }
 
     /**
@@ -42,27 +41,28 @@ class PostController extends Controller
     {
         $post = Post::find($id);
 
-        return response()->json([
-            'message' => 'Post details',
-            'post' => $post
-        ],200);
+        if(!$post){
+            return $this->errorMessage('Post not found');
+        }
+
+        return $this->successResponse($post);
+
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(UpdatePostRequest $request, $id)
     {
-        $post = Post::findOrFail($id);
+        $post = Post::find($id);
 
-        $post->title = $request->title ?? $post->title;
-        $post->content = $request->content ?? $post->content;
-        $post->save();
+        if(!$post){
+            return $this->errorMessage('Post not found');
+        }
 
-        return response()->json([
-            'message' => 'Post updated successfully',
-            'post' => $post
-        ], 200);
+        $post->update($request->validated());
+
+        return $this->successResponse($post, '200', 'Post updated successfully');
     }
 
     /**
@@ -71,11 +71,14 @@ class PostController extends Controller
     public function destroy($id)
     {
         $post = Post::find($id);
+
+        if(!$post){
+            return $this->errorMessage('Post not found');
+        }
+
         $post->delete();
 
-        return response()->json([
-            'message' => 'Post deleted successfully',
-            'post' => $post
-        ],200);
+        return $this->successResponse(null, '200', 'Post Deleted successfully');
+
     }
 }
